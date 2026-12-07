@@ -61,88 +61,48 @@ Summarize findings of the experiment.
 	Alignment critical for performance
 
 ## Sample Output
-
 <img width="630" height="467" alt="image" src="https://github.com/user-attachments/assets/0ec8bb24-ddfb-4d3a-b0f2-a5b661798ad4" />
 <img width="672" height="466" alt="image" src="https://github.com/user-attachments/assets/2a113e54-2433-4072-ba62-16539939e93a" />
 <img width="672" height="461" alt="image" src="https://github.com/user-attachments/assets/448e0d3f-a834-4e14-953f-4d429b7a9996" />
 
 ## Python Code
 ```
-
 import numpy as np
 import matplotlib.pyplot as plt
-
-# Parameters
-lambda_nm = 1550
-lambda0 = 550
-L = 2
-V_range = np.linspace(0.1, 20, 100)
-R_range = np.linspace(0, 50, 100)
-
-# Kruse Model
-def kruse_q(V):
-    if V > 50:
-        return 1.6
-    elif V > 6:
-        return 1.3
-    else:
-        return 0.585 * (V ** (1/3)) + 0.34
-
-# Atmospheric Attenuation
-q_values = np.array([kruse_q(v) for v in V_range])
-alpha = (3.91 / V_range) * ((lambda_nm / lambda0) ** (-q_values))
-tau = 4.343 * alpha * L
-
-# Rain Attenuation
-A_rain = 1.076 * (R_range ** 0.67)
-
-# Graph 1: Attenuation vs Visibility
-plt.figure()
-plt.plot(V_range, tau)
-plt.xlabel("Visibility (km)")
-plt.ylabel("Atmospheric Attenuation (dB)")
-plt.title("FSO Attenuation vs Visibility (Kruze Model)")
-plt.grid()
-plt.show()
-
-# Graph 2: Rain Attenuation
-plt.figure()
-plt.plot(R_range, A_rain)
-plt.xlabel("Rain Rate (mm/hr)")
-plt.ylabel("Rain Attenuation (dB/km)")
-plt.title("Rain Attenuation in FSO Link")
-plt.grid()
-plt.show()
-
-# Graph 3: Attenuation vs Wavelength
-lambda_range = np.linspace(800, 1600, 100)
-tau_lambda = []
-
-for lam in lambda_range:
-    q = kruse_q(2)
-    alpha_l = (3.91 / 2) * ((lam / lambda0) ** (-q))
-    tau_l = 4.343 * alpha_l * L
-    tau_lambda.append(tau_l)
-
-plt.figure()
-plt.plot(lambda_range, tau_lambda)
-plt.xlabel("Wavelength (nm)")
-plt.ylabel("Attenuation (dB)")
-plt.title("Attenuation vs Wavelength (Fog Condition)")
-plt.grid()
-plt.show()
+wl0, link = 550, 2
+vis = np.linspace(0.1, 20, 100)
+rain = np.linspace(0, 50, 100)
+wave = np.linspace(800, 1600, 100)
+def q_factor(v):
+    v = np.asarray(v, dtype=float)
+    return np.where(v > 50, 1.6, np.where(v > 6, 1.3, 0.585 * v ** (1/3) + 0.34))
+atm_loss = 4.343 * (3.91 / vis) * (1550 / wl0) ** (-q_factor(vis)) * link
+rain_loss = 1.076 * rain ** 0.67
+fog_loss = 4.343 * (3.91 / 2) * (wave / wl0) ** (-q_factor(2)) * link
+plots = [
+    (vis, atm_loss, "Visibility (km)", "Atmospheric Attenuation (dB)", "FSO Attenuation vs Visibility (Kruze Model)"),
+    (rain, rain_loss, "Rain Rate (mm/hr)", "Rain Attenuation (dB/km)", "Rain Attenuation in FSO Link"),
+    (wave, fog_loss, "Wavelength (nm)", "Attenuation (dB)", "Attenuation vs Wavelength (Fog Condition)"),
+]
+for x, y, xl, yl, t in plots:
+    plt.plot(x, y)
+    plt.xlabel(xl)
+    plt.ylabel(yl)
+    plt.title(t)
+    plt.grid()
+    plt.show()
 ```
-## Tabulation
-<img width="1280" height="701" alt="image" src="https://github.com/user-attachments/assets/e0895c72-cb61-4a4f-b387-f60c2e7b832b" />
 
 
 ## Output
-<img width="571" height="455" alt="image" src="https://github.com/user-attachments/assets/b17fcd8d-e78f-4772-b79e-7a5c2b6509cd" />
+<img width="899" height="930" alt="image" src="https://github.com/user-attachments/assets/ce8c6bf4-eafd-46de-b569-5b1bcb2b4735" />
 
-<img width="562" height="455" alt="image" src="https://github.com/user-attachments/assets/257e3a67-9224-417f-8e5d-a5f54b884fce" />
+ <img width="571" height="455" alt="image" src="https://github.com/user-attachments/assets/1951376b-0a90-48d8-969a-5fb35ebcc639" />
+ <img width="562" height="455" alt="image" src="https://github.com/user-attachments/assets/bab7b7d3-480b-42c0-bd77-8ff0eaf0426b" />
+ <img width="563" height="455" alt="image" src="https://github.com/user-attachments/assets/ef03f0cd-3992-41d2-a927-1f1bb9d43c9f" />
 
-<img width="563" height="455" alt="image" src="https://github.com/user-attachments/assets/5fce69f3-74c0-42ed-bc5a-40ae132659fa" />
 
 
+  
 ## Result
-Reliable FSO link up to ~10 m indoors; beyond that, signal quality degrades significantly.
+The FSO link was simulated in Python, showing that attenuation rises sharply in dense fog and heavy rain (about 180 dB at 0.1 km visibility and 14.8 dB/km at 50 mm/hr) and falls with longer wavelength.
